@@ -1,8 +1,8 @@
 # ResupplyAnnouncer
 
-Deep Rock Galactic mod that announces resupply pickups to the team with a fully editable, English / Simplified Chinese message template.
+Deep Rock Galactic mod that announces resupply pickups in chat (team-wide or host-only) with a fully editable English / Simplified Chinese message template, selectable sender styles, and custom sender name.
 
-深岩银河模组：按一句可以完整编辑的中英文模板，向全队播报领取补给的情况。
+深岩银河模组：按可完整编辑的中英文模板、可选消息样式与自定义发送者名，在聊天框播报补给领取情况（支持全队可见或仅本机可见）。
 
 **Download / 下载：** full version, this repo / 满血版（本仓库）：[GitHub Releases](https://github.com/AdvinxCNN/DRGmod-ResupplyAnnouncer/releases/latest) · pak-only Lite version / 纯 pak 的 Lite 版：[mod.io](https://mod.io/g/drg/m/resupplyannouncer)
 
@@ -14,7 +14,7 @@ Install the full version's zip with [mintcat](https://github.com/iris-cat-dev/mi
 
 ## English
 
-Announce resupply pickups to the team with a fully editable message template. Includes English and Simplified Chinese settings, an independent enable/disable toggle, live Nitra cost/value placeholders, and clickable placeholder buttons in ModHub.
+Announce resupply pickups in chat (team-wide or host-only) with a fully editable message template, selectable chat sender styles, and custom sender name. Includes English and Simplified Chinese settings, independent enable and visibility toggles, live Nitra cost/value placeholders, and clickable placeholder buttons in ModHub.
 
 ### Requirements and installation
 
@@ -31,7 +31,8 @@ Open **ModHub → ResupplyAnnouncer → Template**.
 
 - Announces pickups from normal supply pods and abandoned resupply pods (repairing an abandoned pod is not counted).
 - Shows a player's pickup count, the team total, that player's share of the total, current full pod Nitra cost, single-pickup Nitra value, and each player's cumulative Nitra spent.
-- Independent **Announcements** toggle (and `resupply.toggle` / `resupply.enable` / `resupply.disable` console commands): disable chat messages while keeping your template and continuing to count pickups and Nitra.
+- Independent **Announcements** toggle (`Enabled=true|false`) and **Visibility** toggle (`Team` / `Host only`, `Scope=team|local`): pause chat while still tracking counts/Nitra, or show announcements only in the host's own chat box without broadcasting to teammates.
+- **6 chat sender styles** (`System`, `Normal`, `Supporter`, `DEV`, `Streamer`, `Translator`) with a customizable **Sender** name (defaults to `[Resupply]` / `[补给]`, blank automatically falls back to default; hidden in `System` style).
 - Clickable placeholder buttons to quickly append tokens into the template input, with live preview, Save, Restore default, and Send test message.
 - English / Simplified Chinese interface, including labels, help, tooltips, preview text, and status messages. Fresh installations follow your game language; language choice is remembered across restarts.
 - Event-driven pickup detection: no periodic polling or per-frame update loop.
@@ -50,24 +51,27 @@ Open **ModHub → ResupplyAnnouncer → Template**.
 
 Reorder, repeat, or omit placeholders freely. Unknown escapes remain unchanged. Disable announcements via the toggle (or save an empty template) to count pickups and Nitra without sending chat messages.
 
-Switching interface language or toggling announcements **does not translate, replace, or save your template draft**. To use the English or Chinese default message, select that language and click **Restore default**; this replaces and saves the template. Copy any custom template you want to keep before restoring defaults. Existing configurations from earlier versions keep their template and language, with announcements enabled by default.
+Switching interface language, toggling announcements/visibility, or selecting a style **does not translate, replace, or save your template or sender drafts**. To use the English or Chinese default template and sender name, select that language and click **Restore default**. Existing configurations from earlier versions keep their template, language, and enabled state, defaulting to `Scope=team` and `Style=system`.
 
 ### Counting, console commands, and test behavior
 
 Counts and Nitra totals reset for each mission or Deep Dive stage. Pickups from players who leave remain in the team total. Players with identical names share a count. Repairing an abandoned pod does not count as a pickup.
 
-Send test message uses sample values (Engineer Karl, 2 personal pickups, 8 team pickups, 80 Nitra pod, 20 this pickup, 40 spent). It sends the current draft to team chat without saving it or increasing the counters.
+Send test message uses sample values (Engineer Karl, 2 personal pickups, 8 team pickups, 80 Nitra pod, 20 this pickup, 40 spent). It posts using the current style, visibility, template draft, and sender draft without saving them or increasing the counters.
 
 Console commands:
-- `resupply.status` — log current enabled state, language, template, team total, and each player's pickups and Nitra spent to `UE4SS.log`.
+- `resupply.status` — log current enabled state, visibility, style, sender name, language, template, team total, and each player's pickups and Nitra spent to `UE4SS.log`.
 - `resupply.enable` / `resupply.disable` / `resupply.toggle` — switch chat announcements on or off and save to INI.
-- `resupply.test` — send a sample message using the saved template.
+- `resupply.scope.team` / `resupply.scope.local` / `resupply.scope.toggle` — switch visibility between team chat and host-only local chat and save to INI.
+- `resupply.style.system` / `normal` / `supporter` / `dev` / `streamer` / `translator` — switch chat sender style and save to INI.
+- `resupply.sender [name]` — set a custom sender name (omit `[name]` to restore default) and save to INI.
+- `resupply.test` — send a sample message using the saved settings.
 
 Settings are stored locally in `FSD/Saved/SaveGames/Mods/ResupplyAnnouncer/ResupplyAnnouncer.ini`.
 
 ### Lite version on mod.io
 
-ResupplyAnnouncer Lite is a pak-only version without the DLL: subscribe to it in the game's Modding Menu, no mintcat or UE4SS needed. It finds supply pods with a periodic scan and keeps its own settings. If both versions are installed, Lite stays silent and this version announces.
+ResupplyAnnouncer Lite is a pak-only version without the DLL: subscribe to it in the game's Modding Menu, no mintcat or UE4SS needed. It supports custom templates, live Nitra placeholders, and the 6 sender styles + custom sender name, while host-only local visibility, INI config, and console commands remain exclusive to this full version. If both versions are installed, Lite stays silent and this version announces.
 
 ### Links
 
@@ -78,7 +82,7 @@ ResupplyAnnouncer Lite is a pak-only version without the DLL: subscribe to it in
 
 ## 简体中文
 
-按一句可以完整编辑的模板，向全队播报领取补给的情况。ModHub 设置页提供 **简中** / **En** 切换、独立的播报启用/停用开关、实时硝石消耗占位符以及可点击的占位符快捷插入按钮。
+按可完整编辑的模板、可选发送者样式与自定义发送者名，在聊天框播报领取补给的情况（支持全队可见或仅本机可见）。ModHub 设置页提供 **简中** / **En** 切换、独立的播报开关与可见范围开关、实时硝石消耗占位符以及可点击的占位符快捷插入按钮。
 
 ### 依赖与安装
 
@@ -95,7 +99,8 @@ ResupplyAnnouncer Lite is a pak-only version without the DLL: subscribe to it in
 
 - 普通补给舱和废弃补给舱均可检测（修复废弃补给舱本身不计数）。
 - 支持个人领取份数、全队总份数、个人占比，以及当前整舱硝石价格、单次领取硝石价值和个人本关累计消耗硝石。
-- 独立的 **聊天播报** 开关（并支持 `resupply.toggle` / `resupply.enable` / `resupply.disable` 控制台命令）：停用后保留自定义模板，后台继续计数与累计硝石，仅不发送聊天消息。
+- 独立的 **聊天播报** 开关（`Enabled=true|false`）与 **可见范围** 开关（`全队可见 / 仅本机可见`，`Scope=team|local`）：停用后保留自定义模板并继续后台计数与累计硝石；设为「仅本机可见」时仅在主机聊天框显示，不发送给队友。
+- **6 种消息样式**（系统绿字、普通、支持者、DEV、主播、翻译者）与可编辑 **发送者名**（默认 `[补给]` / `[Resupply]`，留空自动回退默认值；系统样式不显示发送者名与徽章）。
 - 设置页提供可点击的占位符按钮，点击即可追加到模板末尾；支持实时预览、保存、恢复默认和发送测试消息。
 - 标题、说明、按钮、悬浮提示、预览及操作状态均支持中英文，首次安装自动跟随游戏语言，语言选择会保存。
 - 事件触发，没有定时轮询或逐帧更新。
@@ -114,7 +119,7 @@ ResupplyAnnouncer Lite is a pak-only version without the DLL: subscribe to it in
 
 占位符可任意排序、重复或省略，未知转义原样保留。停用播报开关（或留空并保存模板）可以只计数与累计硝石、不发聊天消息。
 
-切换语言或开关播报**不会翻译、覆盖或保存正在编辑的模板**。需要对应语言的默认播报时，先选语言，再点“恢复默认”；该按钮会替换并保存模板；需要保留原模板时，请先复制到别处备份。从旧版本升级时自动保留原模板与语言，默认启用播报。
+切换语言、开关播报、切换可见范围或选择样式**不会翻译、覆盖或保存正在编辑的模板或发送者名**。需要对应语言的默认模板与发送者名时，先选语言，再点“恢复默认”。从旧版本升级时自动保留原模板、语言与开关状态，默认全队可见与系统绿字样式。
 
 默认中文模板：`\c\p刚刚吃了1份补给，一共吃了\m份（全队共吃\M份），占全队总数的\r`。
 
@@ -122,18 +127,21 @@ ResupplyAnnouncer Lite is a pak-only version without the DLL: subscribe to it in
 
 每个任务、深潜的每一层重新计数并清零累计硝石。离队玩家的领取份数仍包含在全队总数内，同名玩家合并计数。修复废弃补给舱本身不计为领取。
 
-“发送测试消息”使用示例数据（工程师 Karl，本人 2 份、全队 8 份；补给舱 80 硝石，本次 20、累计 40），把输入框中的模板发到全队聊天；不会保存模板，也不会增加真实计数。
+“发送测试消息”使用示例数据（工程师 Karl，本人 2 份、全队 8 份；补给舱 80 硝石，本次 20、累计 40），按当前样式、可见范围、模板与发送者名草稿发送示例消息；不会保存草稿，也不会增加真实计数。
 
 控制台命令：
-- `resupply.status`：在 `UE4SS.log` 输出当前开关、语言、模板、全队总数与每名玩家的份数及累计硝石。
+- `resupply.status`：在 `UE4SS.log` 输出当前开关、可见范围、样式、发送者名、语言、模板、全队总数与每名玩家的份数及累计硝石。
 - `resupply.enable` / `resupply.disable` / `resupply.toggle`：开关聊天播报并写入配置文件。
-- `resupply.test`：使用当前已保存模板发送一条示例测试消息。
+- `resupply.scope.team` / `resupply.scope.local` / `resupply.scope.toggle`：切换全队可见 / 仅本机可见并写入配置文件。
+- `resupply.style.system` / `normal` / `supporter` / `dev` / `streamer` / `translator`：切换消息发送者样式并写入配置文件。
+- `resupply.sender [名字]`：设置自定义发送者名（不带参数恢复当前语言默认值）并写入配置文件。
+- `resupply.test`：使用当前已保存设置发送一条示例测试消息。
 
 配置位于 `FSD/Saved/SaveGames/Mods/ResupplyAnnouncer/ResupplyAnnouncer.ini`。
 
 ### mod.io 上的 Lite 版
 
-ResupplyAnnouncer Lite 是不带 DLL 的纯 pak 版：在游戏内 Modding Menu 订阅即可使用，不需要 mintcat 或 UE4SS。它靠定时扫描发现补给舱，设置与本版本互不相通。两版同时安装时 Lite 自动不播报，由本版本播报。
+ResupplyAnnouncer Lite 是不带 DLL 的纯 pak 版：在游戏内 Modding Menu 订阅即可使用，不需要 mintcat 或 UE4SS。Lite 版同样支持自定义模板、实时硝石占位符以及 6 种发送者样式与自定义发送者名；“仅本机可见”、可手改 INI 与控制台命令为本满血版专属功能。两版同时安装时 Lite 自动不播报，由本版本播报。
 
 ### 链接
 
